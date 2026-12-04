@@ -26,35 +26,37 @@ import {
 } from "@/lib/pemohon"
 
 export default function PemohonPage() {
-  const [user, setUser] = useState<LoggedUser | null>(null)
+  const [user, setUser] = useState<LoggedUser>({
+    id: 0,
+    nama: "anon",
+    username: "anon",
+    role: "anon"
+  })
   const [items, setItems] = useState<Pemohon[]>([])
   const [loading, setLoading] = useState(true)
   const [tableMissing, setTableMissing] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
-
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
   const [onlyMine, setOnlyMine] = useState(false)
-
   const [formOpen, setFormOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<Pemohon | null>(null)
   const [checklistTarget, setChecklistTarget] = useState<Pemohon | null>(null)
   const [reminderTarget, setReminderTarget] = useState<Pemohon | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Pemohon | null>(null)
-
-  useEffect(() => {
+  useEffect( () => {
       try {
-        const raw = localStorage.getItem("pasporin_user")
-        if (raw) {
-          (() => {
-            setUser(JSON.parse(raw))
-          })()
-        }
+        fetch("/api/me").then((res) => res.json()).then((account) => {
+          if (account.data) {
+            setUser(account.data)
+          }
+        })
       } catch {
-        // router.push("/")
+        redirect("/")
       }
   }, [])
 
+  const grantEdit = user.role == 'admin' || user.role == "interviewer" ? true : false
   const fetchPemohon = useCallback(async () => {
     setLoading(true)
     setErrorMsg("")
@@ -145,7 +147,7 @@ export default function PemohonPage() {
               <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
               Muat Ulang
             </Button>
-            <Button
+            {grantEdit && (<Button
               size="sm"
               onClick={() => {
                 setEditingItem(null)
@@ -155,7 +157,7 @@ export default function PemohonPage() {
             >
               <Plus className="size-4" />
               Tambah Pemohon
-            </Button>
+            </Button>)}
           </div>
         </div>
 
@@ -165,15 +167,10 @@ export default function PemohonPage() {
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-400" />
               <div className="space-y-1">
                 <p className="font-medium text-amber-100">
-                  Tabel <code className="font-mono">pemohon</code> belum ada di Supabase
+                  Tabel <code className="font-mono">pemohon</code> tidak tersedia
                 </p>
                 <p className="text-amber-200/80">
-                  Jalankan isi file{" "}
-                  <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs">
-                    supabase/schema.sql
-                  </code>{" "}
-                  di Supabase SQL Editor untuk membuat tabel beserta data dummy demo,
-                  lalu klik <strong>Muat Ulang</strong>.
+                  Hubungi administrator
                 </p>
               </div>
             </div>
@@ -234,6 +231,7 @@ export default function PemohonPage() {
         </div>
 
         <PemohonTable
+          grantEdit={grantEdit}
           items={filteredItems}
           loading={loading}
           onChecklist={setChecklistTarget}
@@ -246,31 +244,37 @@ export default function PemohonPage() {
         />
       </main>
 
-      <PemohonFormDialog
-        open={formOpen}
-        editingItem={editingItem}
-        user={user}
-        onOpenChange={setFormOpen}
-        onSaved={fetchPemohon}
-      />
-
       <PemohonChecklistDialog
+        grantEdit={grantEdit}
         target={checklistTarget}
         onClose={() => setChecklistTarget(null)}
         onSaved={fetchPemohon}
       />
 
-      <PemohonReminderDialog
-        target={reminderTarget}
-        onClose={() => setReminderTarget(null)}
-        onConfirmed={fetchPemohon}
-      />
+      {grantEdit && (
+        <>
+          <PemohonFormDialog
+            open={formOpen}
+            editingItem={editingItem}
+            user={user}
+            onOpenChange={setFormOpen}
+            onSaved={fetchPemohon}
+          />
 
-      <PemohonDeleteDialog
-        target={deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        onDeleted={fetchPemohon}
-      />
+
+          <PemohonReminderDialog
+            target={reminderTarget}
+            onClose={() => setReminderTarget(null)}
+            onConfirmed={fetchPemohon}
+          />
+
+          <PemohonDeleteDialog
+            target={deleteTarget}
+            onClose={() => setDeleteTarget(null)}
+            onDeleted={fetchPemohon}
+          />
+        </>
+      )}
     </div>
   )
 }

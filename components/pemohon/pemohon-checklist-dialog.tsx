@@ -24,6 +24,7 @@ interface PemohonChecklistDialogProps {
   target: Pemohon | null
   onClose: () => void
   onSaved: () => Promise<void>
+  grantEdit: boolean
 }
 
 const STATUS_OPTIONS: Array<{ id: BerkasStatus; label: string; activeClass: string }> = [
@@ -36,6 +37,7 @@ export function PemohonChecklistDialog({
   target,
   onClose,
   onSaved,
+  grantEdit
 }: PemohonChecklistDialogProps) {
   const [draft, setDraft] = useState<ChecklistItem[]>([])
   const [error, setError] = useState("")
@@ -43,8 +45,10 @@ export function PemohonChecklistDialog({
 
   useEffect(() => {
     if (!target) return
-    setDraft(target.checklist.map((c) => ({ ...c })))
-    setError("")
+    (() => {
+      setDraft(target.checklist.map((c) => ({ ...c })))
+      setError("")
+    })()
   }, [target])
 
   const updateItem = (idx: number, patch: Partial<ChecklistItem>) => {
@@ -119,6 +123,7 @@ export function PemohonChecklistDialog({
                     <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#111111] p-0.5">
                       {STATUS_OPTIONS.map((opt) => (
                         <button
+                          disabled={!grantEdit}
                           key={opt.id}
                           type="button"
                           onClick={() =>
@@ -142,6 +147,7 @@ export function PemohonChecklistDialog({
                   {item.status === "perlu_revisi" && (
                     <Input
                       value={item.catatan}
+                      disabled={!grantEdit}
                       onChange={(e) => updateItem(idx, { catatan: e.target.value })}
                       placeholder="Wajib isi catatan revisi (contoh: fotokopi buram)..."
                       className="border-sky-500/40 bg-[#111111] text-xs"
@@ -160,14 +166,14 @@ export function PemohonChecklistDialog({
               >
                 Tutup
               </Button>
-              <Button
+              {grantEdit && (<Button
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
                 className="bg-white text-black hover:bg-neutral-200"
               >
                 {saving ? "Menyimpan..." : "Simpan Checklist"}
-              </Button>
+              </Button>)}
             </DialogFooter>
           </>
         )}

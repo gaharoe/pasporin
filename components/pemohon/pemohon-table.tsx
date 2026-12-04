@@ -26,6 +26,7 @@ interface PemohonTableProps {
   onRemind: (item: Pemohon) => void
   onEdit: (item: Pemohon) => void
   onDelete: (item: Pemohon) => void
+  grantEdit: boolean
 }
 
 function getDeadlineText(daysLeft: number, isComplete: boolean) {
@@ -44,6 +45,7 @@ export function PemohonTable({
   onRemind,
   onEdit,
   onDelete,
+  grantEdit,
 }: PemohonTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-white/10 bg-[#111111]">
@@ -88,7 +90,7 @@ export function PemohonTable({
               return (
                 <TableRow
                   key={item.id}
-                  className="border-white/10 hover:bg-white/[0.03]"
+                  className="border-white/10 hover:bg-white/3"
                 >
                   <TableCell>
                     <div className="flex flex-col">
@@ -151,34 +153,40 @@ export function PemohonTable({
                         <ClipboardCheck className="size-3.5" />
                         Checklist
                       </Button>
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        disabled={isComplete}
-                        onClick={() => onRemind(item)}
-                        className="border-white/15 bg-transparent text-neutral-200 hover:bg-white/10 hover:text-white disabled:opacity-40"
-                      >
-                        <MessageSquare className="size-3.5" />
-                        Ingatkan
-                      </Button>
-                      <Button
-                        size="icon-xs"
-                        variant="ghost"
-                        aria-label="Edit pemohon"
-                        onClick={() => onEdit(item)}
-                        className="text-neutral-400 hover:bg-white/10 hover:text-white"
-                      >
-                        <Pencil className="size-3.5" />
-                      </Button>
-                      <Button
-                        size="icon-xs"
-                        variant="ghost"
-                        aria-label="Hapus pemohon"
-                        onClick={() => onDelete(item)}
-                        className="text-neutral-400 hover:bg-red-500/15 hover:text-red-400"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
+
+                      {grantEdit && (
+                        <>
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            disabled={isComplete}
+                            onClick={() => onRemind(item)}
+                            className="border-white/15 bg-transparent text-neutral-200 hover:bg-white/10 hover:text-white disabled:opacity-40"
+                          >
+                            <MessageSquare className="size-3.5" />
+                            Ingatkan
+                          </Button>
+                          <Button
+                            size="icon-xs"
+                            variant="ghost"
+                            aria-label="Edit pemohon"
+                            onClick={() => onEdit(item)}
+                            className="text-neutral-400 hover:bg-white/10 hover:text-white"
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button
+                            size="icon-xs"
+                            variant="ghost"
+                            aria-label="Hapus pemohon"
+                            onClick={() => onDelete(item)}
+                            className="text-neutral-400 hover:bg-red-500/15 hover:text-red-400"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </>
+                      )}
+
                     </div>
                   </TableCell>
                 </TableRow>
