@@ -1,27 +1,42 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { AlertCircle, Eye, EyeOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
 export default function LoginPage() {
+  const router = useRouter()
   const [usr, setUsr] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const req = await fetch("/api/login", {
-      method: 'POST',
-      body: JSON.stringify({usr, password})
-    })
+    setError("")
+    setLoading(true)
+    try {
+      const req = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usr, password }),
+      })
 
-    const res = await req.json()
-    if (res.error) {
-      setError(res.error)
+      const res = await req.json()
+      if (res.error) {
+        setError(res.error)
+      } else if (res.data) {
+        localStorage.setItem("pasporin_user", JSON.stringify(res.data))
+        router.push("/pemohon")
+      }
+    } catch {
+      setError("Gagal terhubung ke server")
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -101,8 +116,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <Button type="submit" className="w-full">
-            Masuk
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Memverifikasi..." : "Masuk"}
           </Button>
         </form>
       </div>
