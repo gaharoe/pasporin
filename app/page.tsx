@@ -31,7 +31,7 @@ export default function LoginPage() {
         setError(res.error)
       } else if (res.data) {
         localStorage.setItem("pasporin_user", JSON.stringify(res.data))
-        router.push("/pemohon")
+        router.push("/dashboard")
       }
     } catch {
       setError("Gagal terhubung ke server")
